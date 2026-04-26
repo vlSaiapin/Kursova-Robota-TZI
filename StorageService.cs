@@ -1,4 +1,7 @@
-﻿using System.Text.Json;
+﻿using System.Collections.Generic;
+using System.IO;
+using System.Text.Json;
+using System.Windows.Forms;
 
 namespace kursach
 {
@@ -8,8 +11,10 @@ namespace kursach
 
         public static void Save(string masterPassword)
         {
+            byte[] salt = CryptoService.GenerateSalt();
+
             string json = JsonSerializer.Serialize(AppData.Records);
-            string encrypted = CryptoService.Encrypt(json, masterPassword);
+            string encrypted = CryptoService.Encrypt(json, masterPassword, salt);
 
             File.WriteAllText(filePath, encrypted);
         }
@@ -30,7 +35,7 @@ namespace kursach
             }
             catch
             {
-                MessageBox.Show("Неправильний пароль!");
+                MessageBox.Show("Неправильний пароль або файл з даними пошкоджено!");
                 return null;
             }
         }
